@@ -69,6 +69,8 @@ html:not(.own) .bar .logo{transform:translateY(-.55rem)}.own .sample{display:non
 .bar.navopen .burger i::before{top:5px;transform:rotate(45deg)}.bar.navopen .burger i::after{top:5px;transform:rotate(-45deg)}
 
 .stills #turn{background:url(assets/still/model.webp) center/contain no-repeat}
+/* the model as a still picture while the real one is on its way */
+#turn.soon{background:url(assets/still/model.webp) 52% 0/contain no-repeat}
 
 /* ---------- loader: a capiz window that lights pane by pane ---------- */
 #loader{position:fixed;inset:0;z-index:80;display:flex;background:transparent;overflow:hidden}
@@ -1228,9 +1230,9 @@ $('#places').innerHTML=FL.map(([f,n])=>`<div class="floor" data-f="${f}"><button
 const short={'sea-deluxe':'Deluxe, sea view','sea-single':'Single, sea view','sea-family':'Family, sea view'};
 pins.innerHTML=[...ROOMS,...SPOTS].map(r=>`<button type="button" class="pin${/^(sea-deluxe|sea-family|family|twin)$/.test(r.id)?' l':''}" data-room="${r.id}" data-f="${r.floor}" aria-label="Step into: ${r.full}">${short[r.id]||r.full.replace(' room','')}</button>`).join('');
 const pinEls=Object.fromEntries($$('.pin').map(p=>[p.dataset.room,p])),floorEls=$$('.floor');
-let peel=null,turns={},mp=0,off=0,offT=0,vel=0,cWas=0,rush=0,dragX=null,mKey='',mOn=false,box=[0,0,1,1];
+let peel=null,turns={},mp=0,off=0,offT=0,vel=0,cWas=0,rush=0,dragX=null,mKey='',mKey0=false,mOn=false,box=[0,0,1,1];
 let turner=null;const SW={x:0,v:0},TL={x:0,v:0};
-function startModel(){if(peel)return;const lean=small()||innerHeight<=520,m=lean?'-m':'',mk=n=>{const r=new Reel(n,lean?12:20);r.ping=()=>{mKey='';wake()};return r};if(!lite)try{turner=new Turner(lean?11:18);turner.cv.addEventListener('webglcontextlost',()=>{turner=null;mKey='';wake()})}catch{}peel=mk(53);for(const f of[3,2,1])turns[f]=mk(NT);
+function startModel(){if(peel)return;turnEl.classList.add('soon');const lean=small()||innerHeight<=520,m=lean?'-m':'',mk=n=>{const r=new Reel(n,lean?12:20);r.ping=()=>{mKey='';wake()};return r};if(!lite)try{turner=new Turner(lean?11:18);turner.cv.addEventListener('webglcontextlost',()=>{turner=null;mKey='';wake()})}catch{}peel=mk(53);for(const f of[3,2,1])turns[f]=mk(NT);
   (async()=>{await peel.take('model-a',m);if(!lite)await peel.take('model-b',m);for(const f of[3,2,1])await turns[f].take('model-'+f,m)})().catch(()=>{})}
 const holdOf=p=>{for(const f of[3,2,1])if(p>=HOLD[f][0]&&p<=HOLD[f][1])return f;return 0};
 const peelAt=p=>p<.42?lerp(0,20,seg(p,.035,.20)):p<.73?lerp(20,36,seg(p,.42,.52)):lerp(36,52,seg(p,.73,.83));
@@ -1255,7 +1257,7 @@ function modelTick(dt){
   const i=Math.round(c),a0=Math.floor(c);rush+=(Math.abs(c-cWas)/Math.max(dt,.004)-rush)*.25;cWas=c;
   if(f)mOn=f;
   const g=r&&r.pick(i);if(g){const mix=r.bmp.has(a0)&&r.bmp.has(a0+1)?lerp(c-a0<.5?0:1,c-a0,seg(rush,5,18)):-1,key=(r===peel?'p':'t'+lf)+(deep?[c.toFixed(3),yaw.toFixed(3),TL.x.toFixed(3)]:mix<0?i+'n'+g[1]:a0+mix.toFixed(2))+mv.width;if(key!==mKey){const im=g[0],s=Math.min(mv.width/im.width*(r===peel?roomFor(0,c/52):roomFor(lf,c/(NT-1))),mv.height/im.height),w=im.width*s,h=im.height*s,x=(mv.width-w)*.52,y=0,put=(b,al)=>{if(al>.004){mx.globalAlpha=al;mx.drawImage(b,x,y,w,h)}};
-    const how=[r===peel?0:lf,r,c,r===peel?yaw:0,TL.x,mv.width,mv.height,x,y,w,h],drawn=deep&&turner.draw(...how,true);mx.clearRect(0,0,mv.width,mv.height);if(drawn){/* the shadow belongs to the house, not to the floor in the air */outline(turner.cv,x,y,w,h,true);if(r===peel)turner.draw(...how);mx.drawImage(turner.cv,0,0);shadow(x,y,w,h)}else{if(mix<0)put(im,1);else{put(r.bmp.get(a0),1-mix);mx.globalCompositeOperation='lighter';put(r.bmp.get(a0+1),mix);mx.globalCompositeOperation='source-over'}mx.globalAlpha=1;outline(im,x,y,w,h);shadow(x,y,w,h)}mKey=key;const q=mv.clientWidth/mv.width;box=[x*q,y*q,w*q,h*q]}}
+    const how=[r===peel?0:lf,r,c,r===peel?yaw:0,TL.x,mv.width,mv.height,x,y,w,h],drawn=deep&&turner.draw(...how,true);mx.clearRect(0,0,mv.width,mv.height);if(drawn){/* the shadow belongs to the house, not to the floor in the air */outline(turner.cv,x,y,w,h,true);if(r===peel)turner.draw(...how);mx.drawImage(turner.cv,0,0);shadow(x,y,w,h)}else{if(mix<0)put(im,1);else{put(r.bmp.get(a0),1-mix);mx.globalCompositeOperation='lighter';put(r.bmp.get(a0+1),mix);mx.globalCompositeOperation='source-over'}mx.globalAlpha=1;outline(im,x,y,w,h);shadow(x,y,w,h)}if(!mKey0){mKey0=true;turnEl.classList.remove('soon')}mKey=key;const q=mv.clientWidth/mv.width;box=[x*q,y*q,w*q,h*q]}}
   const vis=f&&!turningAway(f)&&!V;pins.classList.toggle('show',!!vis);
   if(f){const H=HOT[f]||{},c=clamp(BASE[f]+yaw,0,NT-1),a=Math.floor(c),t=c-a;for(const id in pinEls){const e=pinEls[id],P=H[id];if(+e.dataset.f!==f||!P){e.style.display='none';continue}e.style.display='';const u=P[a],v=P[Math.min(a+1,NT-1)],[X,Y]=deep?turner.spot(f,c,TL.x,id):[lerp(u[0],v[0],t),lerp(u[1],v[1],t)];e.style.transform=`translate(${(box[0]+X*box[2]).toFixed(1)}px,${(box[1]+Y*box[3]).toFixed(1)}px)`}}
   floorEls.forEach(e=>{const on=+e.dataset.f===f;if(e.classList.contains('on')!==on){e.classList.toggle('on',on);e.firstElementChild.setAttribute('aria-expanded',on)}});
@@ -1420,7 +1422,8 @@ if(!calm)$$('.tablehead,.arches,.boardhead,.wayhead,.rules,.cafetext,.strip,.ask
 if('scrollRestoration'in history&&!location.hash)history.scrollRestoration='manual';
 const probe=new Image;probe.onload=()=>probe.width||stills();probe.onerror=stills;probe.src='data:image/avif;base64,AAAAHGZ0eXBhdmlmAAAAAG1pZjFhdmlmbWlhZgAAARdtZXRhAAAAAAAAACFoZGxyAAAAAAAAAABwaWN0AAAAAAAAAAAAAAAAAAAAAA5waXRtAAAAAAABAAAANGlsb2MAAAAAREAAAgABAAAAAAE7AAEAAAAAAAAAHAACAAAAAAFXAAEAAAAAAAAAGAAAADhpaW5mAAAAAAACAAAAFWluZmUCAAAAAAEAAGF2MDEAAAAAFWluZmUCAAABAAIAAEV4aWYAAAAAVmlwcnAAAAA4aXBjbwAAAAxhdjFDgQAMAAAAABRpc3BlAAAAAAAAAAgAAAAIAAAAEHBpeGkAAAAAAwgICAAAABZpcG1hAAAAAAAAAAEAAQOBAgMAAAAaaXJlZgAAAAAAAAAOY2RzYwACAAEAAQAAADxtZGF0EgAKCBgIv2CAhoNCMg4YAAooooQAALATWqNygAAAAAZFeGlmAABNTQAqAAAACAAAAAAAAA==';
 function stills(){root.classList.add('stills')}
-setTimeout(openUp,9000);startWalk();wake();
+/* on a slow line the doors do not wait for the moving picture: they open on the photograph, and it starts moving when it is here */
+setTimeout(openUp,5000);startWalk();wake();
 if(PLACE[location.hash.slice(1)]){const id=location.hash.slice(1);nav('replaceState',null,location.pathname);setTimeout(()=>openRoom(id,{}),1200)}
 })();
 </script>
